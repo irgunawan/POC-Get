@@ -3,6 +3,21 @@
   "collected_at": "2026-11-27",
   "devices": [
     {
+      "model": "KSUN ZL10",
+      "brand": "KSUN TFSI",
+      "manufacturer": "KSUN",
+      "soc": "Qualcomm MSM8909",
+      "android_release": "5.1.1",
+      "sdk_int": 22,
+      "abis": ["armeabi-v7a", "armeabi"],
+      "ram_total_mb": 512,
+      "resolution_px": "160 x 128",
+      "density_dpi": 120,
+      "width_dp": 213,
+      "height_dp": 171,
+      "source": "spesifikasi perangkat + laporan user (belum ada poc-log karena aplikasi crash)"
+    },
+    {
       "model": "HYT-P50 Pro",
       "brand": "G-Tab",
       "manufacturer": "HYT-P50_Pro",
@@ -40,8 +55,8 @@
     "target_sdk": 31,
     "compile_sdk": 31,
     "native_libs": false,
-    "smallest_width_dp": 320,
+    "smallest_width_dp": 213,
     "signing": "app/pocget.jks (kunci tetap untuk update OTA)",
-    "notes": "P50 Pro adalah perangkat pembatas: Android 12/SDK 31, ABI 32-bit, layar 320dp. Build harus murni Java (tanpa native lib arm64), minSdk <= 21, targetSdk >= 31, dan tombol/teks tetap terbaca pada 320dp."
+    "notes": "KSUN ZL10 adalah perangkat pembatas: Android 5.1/SDK 22, ABI 32-bit, layar ~213x171dp, RAM 512MB. Tanpa checkSelfPermission()/API23+ pada jalur legacy, dan tanpa layout-small, aplikasi crash. P50 Pro: SDK31, 320dp, armeabi-v7a. Build murni Java, minSdk<=21, targetSdk>=31, signing tetap."
   }
 }

@@ -70,6 +70,24 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        final Thread.UncaughtExceptionHandler previousHandler =
+                Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+            @Override
+            public void uncaughtException(Thread thread, Throwable error) {
+                try {
+                    ReportSaver.saveCrash(getApplicationContext(), error);
+                } catch (Throwable ignored) {
+                }
+                if (previousHandler != null) {
+                    previousHandler.uncaughtException(thread, error);
+                } else {
+                    android.os.Process.killProcess(android.os.Process.myPid());
+                    System.exit(1);
+                }
+            }
+        });
+
         btnScanPush = findViewById(R.id.btnScanPush);
         btnOta = findViewById(R.id.btnOta);
         btnInstall = findViewById(R.id.btnInstall);

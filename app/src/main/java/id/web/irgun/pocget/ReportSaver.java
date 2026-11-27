@@ -14,6 +14,8 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 
 /**
  * Menyalin laporan ke folder Download/POC-Get yang terlihat di file manager.
@@ -37,6 +39,30 @@ public final class ReportSaver {
             return saveViaMediaStore(ctx, source, displayName);
         }
         return saveLegacy(ctx, source, displayName);
+    }
+
+    /** Menulis stack trace ke internal dan Download/POC-Get agar bisa dikirim pengguna. */
+    public static String saveCrash(Context ctx, Throwable error) {
+        try {
+            StringWriter sw = new StringWriter();
+            PrintWriter pw = new PrintWriter(sw);
+            error.printStackTrace(pw);
+            pw.flush();
+
+            File dir = new File(ctx.getExternalFilesDir(null), "crash");
+            if (!dir.exists()) {
+                dir.mkdirs();
+            }
+            File file = new File(dir, "POC-Get-crash-"
+                    + System.currentTimeMillis() + ".txt");
+            FileOutputStream out = new FileOutputStream(file);
+            out.write(sw.toString().getBytes("UTF-8"));
+            out.flush();
+            out.close();
+            return saveToDownloads(ctx, file, file.getName());
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private static String saveViaMediaStore(Context ctx, File source, String displayName) {
@@ -71,8 +97,11 @@ public final class ReportSaver {
     }
 
     private static String saveLegacy(Context ctx, File source, String displayName) {
-        if (ctx.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                != PackageManager.PERMISSION_GRANTED) {
+        // checkSelfPermission() hanya ada sejak API 23; ZL10 memakai Android 5.1 (API 22).
+        boolean granted = ctx.getPackageManager().checkPermission(
+                Manifest.permission.WRITE_EXTERNAL_STORAGE, ctx.getPackageName())
+                == PackageManager.PERMISSION_GRANTED;
+        if (!granted) {
             return "IZIN_STORAGE";
         }
         try {

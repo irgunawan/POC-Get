@@ -51,6 +51,10 @@ if os.path.isdir(jni) or 'externalNativeBuild' in gradle:
 if min_width_dp < contract['smallest_width_dp']:
     errors.append(f'Profil terkecil {min_width_dp}dp di bawah kontrak {contract["smallest_width_dp"]}dp')
 
+small_layout = os.path.join(ROOT, 'app', 'src', 'main', 'res', 'layout-small', 'activity_main.xml')
+if min_width_dp <= 220 and not os.path.isfile(small_layout):
+    errors.append('Perangkat <=220dp tapi res/layout-small/activity_main.xml tidak ada')
+
 if 'signingConfig signingConfigs.release' not in gradle:
     errors.append('Release tidak memakai signingConfig.release (update OTA akan konflik tanda tangan)')
 if not os.path.isfile(KEYSTORE):
