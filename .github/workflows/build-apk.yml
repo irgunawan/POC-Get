@@ -19,9 +19,15 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Grant Execute Permission for Gradle
+      - name: Generate Gradle 7.5 wrapper
         run: |
-          if [ -f "./gradlew" ]; then chmod +x ./gradlew; else gradle wrapper --gradle-version 7.5 --distribution-type bin; chmod +x ./gradlew; fi
+          if [ -f "./gradlew" ]; then chmod +x ./gradlew; else
+            TMP=$(mktemp -d)
+            gradle -p "$TMP" wrapper --gradle-version 7.5 --distribution-type bin
+            cp -r "$TMP/gradle" .
+            cp "$TMP/gradlew" "$TMP/gradlew.bat" .
+            chmod +x ./gradlew
+          fi
 
       - name: Build Debug & Release APK
         run: ./gradlew assembleDebug assembleRelease
