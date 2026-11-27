@@ -118,7 +118,7 @@ public class ServerPusher {
     private static void writeFormField(DataOutputStream out, String boundary, String name, String value) throws Exception {
         String LINE_FEED = "\n";
         out.writeBytes("--" + boundary + LINE_FEED);
-        out.writeBytes("Content-Disposition: form-data; name="" + name + """ + LINE_FEED);
+        out.writeBytes("Content-Disposition: form-data; name=\"" + name + "\"" + LINE_FEED);
         out.writeBytes("Content-Type: text/plain; charset=UTF-8" + LINE_FEED);
         out.writeBytes(LINE_FEED);
         out.write((value != null ? value : "").getBytes("UTF-8"));
@@ -129,7 +129,7 @@ public class ServerPusher {
         String LINE_FEED = "\n";
         String fileName = uploadFile.getName();
         out.writeBytes("--" + boundary + LINE_FEED);
-        out.writeBytes("Content-Disposition: form-data; name="" + fieldName + ""; filename="" + fileName + """ + LINE_FEED);
+        out.writeBytes("Content-Disposition: form-data; name=\"" + fieldName + "\"; filename=\"" + fileName + "\"" + LINE_FEED);
         out.writeBytes("Content-Type: " + mimeType + LINE_FEED);
         out.writeBytes(LINE_FEED);
 

@@ -179,7 +179,7 @@ public class HardwareScanner {
             result.jsonContent = root.toString(2);
         } catch (Exception e) {
             txt.append("\n[ERROR SCAN]: ").append(e.getMessage()).append("\n");
-            result.jsonContent = "{"error":"" + e.getMessage() + ""}";
+            result.jsonContent = "{\"error\":\"" + e.getMessage() + "\"}";
         }
 
         result.textReport = txt.toString();
