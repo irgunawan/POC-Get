@@ -116,7 +116,7 @@ public final class OtaUpdater {
         req.setMimeType("application/vnd.android.package-archive");
         req.setDestinationInExternalFilesDir(ctx, Environment.DIRECTORY_DOWNLOADS, FILE_NAME);
         req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-        req.allowedOverRoaming(true);
+        req.setAllowedOverRoaming(true);
         return dm.enqueue(req);
     }
 
