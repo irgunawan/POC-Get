@@ -96,7 +96,7 @@
             android:background="#1E293B"
             android:paddingLeft="10dp"
             android:paddingRight="10dp"
-            android:hint="https://irgun.web.id/poc-dir/upload.php"
+            android:hint="https://irgun.web.id/poc-logs/upload.php"
             android:textColor="#F8FAFC"
             android:textColorHint="#64748B"
             android:textSize="12sp"
@@ -116,6 +116,18 @@
             android:textSize="13sp"
             android:textStyle="bold"
             android:enabled="false"
+            android:focusable="true" />
+
+        <Button
+            android:id="@+id/btnOta"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
+            android:background="#7C3AED"
+            android:text="UPDATE OTA (CEK VERSI TERBARU)"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold"
             android:focusable="true" />
 
         <!-- Status Bar Ringkas -->

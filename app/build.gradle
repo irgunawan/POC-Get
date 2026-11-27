@@ -10,8 +10,8 @@ android {
         applicationId "id.web.irgun.pocget"
         minSdk 21          // Android 5.0 (Lollipop)
         targetSdk 31       // Android 12 (S)
-        versionCode 100
-        versionName "1.0.0"
+        versionCode 101
+        versionName "1.0.1"
     }
 
     buildTypes {

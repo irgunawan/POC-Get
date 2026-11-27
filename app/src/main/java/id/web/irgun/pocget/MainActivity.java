@@ -2,13 +2,25 @@ package id.web.irgun.pocget;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.DownloadManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Button;
@@ -32,10 +44,14 @@ public class MainActivity extends Activity {
 
     private static final String PREFS_NAME = "POCGetPrefs";
     private static final String KEY_SERVER_URL = "server_url";
+    private static final String OTA_PREFS = "POCGetOta";
+    private static final String KEY_LAST_DOWNLOAD = "last_download_id";
+    private static final String OTA_CHANNEL_ID = "pocget_ota";
     private static final int REQ_PERMISSIONS = 101;
 
     private Button btnScan;
     private Button btnPush;
+    private Button btnOta;
     private EditText etServerUrl;
     private TextView tvBadgeStatus;
     private TextView tvFileInfo;
@@ -47,6 +63,7 @@ public class MainActivity extends Activity {
     private HardwareScanner.ScanResult latestScanResult = null;
     private File savedJsonFile = null;
     private File savedTxtFile = null;
+    private BroadcastReceiver otaReceiver;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,6 +72,7 @@ public class MainActivity extends Activity {
 
         btnScan = findViewById(R.id.btnScan);
         btnPush = findViewById(R.id.btnPush);
+        btnOta = findViewById(R.id.btnOta);
         etServerUrl = findViewById(R.id.etServerUrl);
         tvBadgeStatus = findViewById(R.id.tvBadgeStatus);
         tvFileInfo = findViewById(R.id.tvFileInfo);
@@ -87,6 +105,24 @@ public class MainActivity extends Activity {
                 startPushToServer(serverUrl);
             }
         });
+
+        btnOta.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startOtaUpdate();
+            }
+        });
+
+        registerOtaReceiver();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (otaReceiver != null) {
+            unregisterReceiver(otaReceiver);
+            otaReceiver = null;
+        }
+        super.onDestroy();
     }
 
     /**
@@ -124,6 +160,11 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 31) {
                 if (checkSelfPermission("android.permission.BLUETOOTH_CONNECT") != PackageManager.PERMISSION_GRANTED) {
                     needed.add("android.permission.BLUETOOTH_CONNECT");
+                }
+            }
+            if (Build.VERSION.SDK_INT >= 33) {
+                if (checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                    needed.add("android.permission.POST_NOTIFICATIONS");
                 }
             }
             if (!needed.isEmpty()) {
@@ -221,6 +262,144 @@ public class MainActivity extends Activity {
                 });
             }
         }).start();
+    }
+
+    private void startOtaUpdate() {
+        btnOta.setEnabled(false);
+        tvBadgeStatus.setText("CEK OTA");
+        tvBadgeStatus.setTextColor(Color.parseColor("#60A5FA"));
+        tvFileInfo.setText("Mengecek versi terbaru di OTA irgun.web.id ...");
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final OtaUpdater.UpdateInfo info = OtaUpdater.check(installedVersionCode());
+                mainHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        btnOta.setEnabled(true);
+                        if (info == null) {
+                            tvBadgeStatus.setText("OTA ERR");
+                            tvBadgeStatus.setTextColor(Color.parseColor("#F87171"));
+                            tvFileInfo.setText("Gagal menghubungi server OTA. Periksa koneksi internet.");
+                            Toast.makeText(MainActivity.this, "Gagal cek OTA.", Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        if (!info.available) {
+                            tvBadgeStatus.setText("UP TO DATE");
+                            tvBadgeStatus.setTextColor(Color.parseColor("#34D399"));
+                            tvFileInfo.setText("Versi terbaru sudah terpasang: v" + info.versionName
+                                    + " (code " + info.version + ")");
+                            Toast.makeText(MainActivity.this, "Sudah versi terbaru.", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+
+                        long downloadId = OtaUpdater.enqueue(MainActivity.this, info);
+                        if (downloadId < 0) {
+                            tvBadgeStatus.setText("OTA ERR");
+                            tvBadgeStatus.setTextColor(Color.parseColor("#F87171"));
+                            tvFileInfo.setText("Gagal memulai unduhan OTA.");
+                            return;
+                        }
+
+                        getSharedPreferences(OTA_PREFS, MODE_PRIVATE)
+                                .edit().putLong(KEY_LAST_DOWNLOAD, downloadId).apply();
+                        tvBadgeStatus.setText("DOWNLOAD");
+                        tvBadgeStatus.setTextColor(Color.parseColor("#FBBF24"));
+                        tvFileInfo.setText("Mengunduh POC-Get v" + info.versionName
+                                + " (" + info.version + ") dari OTA ...");
+                        Toast.makeText(MainActivity.this, "Update v" + info.versionName + " sedang diunduh.", Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private int installedVersionCode() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+        } catch (Exception ignored) {
+            return 100;
+        }
+    }
+
+    private void registerOtaReceiver() {
+        otaReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                long downloadId = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L);
+                SharedPreferences prefs = getSharedPreferences(OTA_PREFS, MODE_PRIVATE);
+                long expected = prefs.getLong(KEY_LAST_DOWNLOAD, -1L);
+                if (expected == -1L || downloadId != expected) {
+                    return;
+                }
+                prefs.edit().putLong(KEY_LAST_DOWNLOAD, -1L).apply();
+
+                File apk = OtaUpdater.downloadedFile(context);
+                if (!apk.exists()) {
+                    tvBadgeStatus.setText("OTA ERR");
+                    tvFileInfo.setText("File update tidak ditemukan setelah unduhan.");
+                    return;
+                }
+
+                if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                    Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:" + getPackageName()));
+                    settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(settings);
+                    Toast.makeText(context, "Izinkan pemasangan APK dari aplikasi ini, lalu ketuk UPDATE OTA lagi.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+
+                Uri uri = ApkProvider.contentUri(OtaUpdater.FILE_NAME);
+                Intent install = new Intent(Intent.ACTION_VIEW);
+                install.setDataAndType(uri, "application/vnd.android.package-archive");
+                install.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                for (ResolveInfo ri : getPackageManager().queryIntentActivities(install, 0)) {
+                    grantUriPermission(ri.activityInfo.packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                }
+
+                if (Build.VERSION.SDK_INT >= 26) {
+                    showInstallNotification(context, install);
+                } else {
+                    context.startActivity(install);
+                }
+            }
+        };
+        registerReceiver(otaReceiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+    }
+
+    private void showInstallNotification(Context context, Intent installIntent) {
+        NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager == null) {
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel channel = new NotificationChannel(OTA_CHANNEL_ID,
+                    "POC-Get OTA", NotificationManager.IMPORTANCE_HIGH);
+            manager.createNotificationChannel(channel);
+        }
+
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 23) {
+            flags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        PendingIntent pending = PendingIntent.getActivity(context, 77, installIntent, flags);
+
+        Notification.Builder builder;
+        if (Build.VERSION.SDK_INT >= 26) {
+            builder = new Notification.Builder(context, OTA_CHANNEL_ID);
+        } else {
+            builder = new Notification.Builder(context);
+        }
+        Notification notification = builder
+                .setSmallIcon(android.R.drawable.stat_sys_download_done)
+                .setContentTitle("POC-Get siap dipasang")
+                .setContentText("Ketuk untuk memasang update OTA")
+                .setContentIntent(pending)
+                .setAutoCancel(true)
+                .build();
+        manager.notify(77, notification);
     }
 
     private void writeBytesToFile(File file, String content) {
