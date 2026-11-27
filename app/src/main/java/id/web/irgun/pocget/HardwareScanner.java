@@ -100,23 +100,14 @@ public class HardwareScanner {
         JSONObject root = new JSONObject();
         StringBuilder txt = new StringBuilder();
 
-        txt.append("================================================================
-");
-        txt.append("                  LAPORAN HARDWARE RADIO PoC                    
-");
-        txt.append("           Aplikasi : POC-Get v1.0.0 (by irgun.web.id)          
-");
-        txt.append("================================================================
-");
-        txt.append("Waktu Scan    : ").append(result.timestampIso).append("
-");
-        txt.append("Nama File     : ").append(result.fileNameJson).append("
-");
-        txt.append("Android ID    : ").append(result.deviceId).append("
-");
-        txt.append("================================================================
-
-");
+        txt.append("================================================================\n");
+        txt.append("                  LAPORAN HARDWARE RADIO PoC                    \n");
+        txt.append("           Aplikasi : POC-Get v1.0.0 (by irgun.web.id)          \n");
+        txt.append("================================================================\n");
+        txt.append("Waktu Scan    : ").append(result.timestampIso).append("\n");
+        txt.append("Nama File     : ").append(result.fileNameJson).append("\n");
+        txt.append("Android ID    : ").append(result.deviceId).append("\n");
+        txt.append("================================================================\n\n");
 
         try {
             // Metadata Aplikasi
@@ -181,18 +172,13 @@ public class HardwareScanner {
             long durationMs = SystemClock.elapsedRealtime() - startTime;
             meta.put("scan_duration_ms", durationMs);
 
-            txt.append("================================================================
-");
-            txt.append("Scan selesai dalam ").append(durationMs).append(" ms | POC-Get by irgun.web.id
-");
-            txt.append("================================================================
-");
+            txt.append("================================================================\n");
+            txt.append("Scan selesai dalam ").append(durationMs).append(" ms | POC-Get by irgun.web.id\n");
+            txt.append("================================================================\n");
 
             result.jsonContent = root.toString(2);
         } catch (Exception e) {
-            txt.append("
-[ERROR SCAN]: ").append(e.getMessage()).append("
-");
+            txt.append("\n[ERROR SCAN]: ").append(e.getMessage()).append("\n");
             result.jsonContent = "{"error":"" + e.getMessage() + ""}";
         }
 
@@ -202,8 +188,7 @@ public class HardwareScanner {
 
     private static JSONObject collectSystemAndBuild(StringBuilder txt) throws Exception {
         JSONObject o = new JSONObject();
-        txt.append("[1. IDENTITAS PERANGKAT, BOARD & OS ANDROID]
-");
+        txt.append("[1. IDENTITAS PERANGKAT, BOARD & OS ANDROID]\n");
 
         putAndLog(o, txt, "manufacturer", Build.MANUFACTURER, "Manufacturer");
         putAndLog(o, txt, "brand", Build.BRAND, "Brand");
@@ -247,15 +232,13 @@ public class HardwareScanner {
         if (!serialProp.isEmpty()) {
             putAndLog(o, txt, "ro_serialno", serialProp, "Hardware Serial (ro.serialno)");
         }
-        txt.append("
-");
+        txt.append("\n");
         return o;
     }
 
     private static JSONObject collectCpuAndThermal(StringBuilder txt) throws Exception {
         JSONObject o = new JSONObject();
-        txt.append("[2. PROSESOR (CPU), FREKUENSI CORE & SENSOR SUHU THERMAL]
-");
+        txt.append("[2. PROSESOR (CPU), FREKUENSI CORE & SENSOR SUHU THERMAL]\n");
 
         int cores = getNumCores();
         putAndLog(o, txt, "core_count", cores, "Jumlah Core Fisik");
@@ -264,8 +247,7 @@ public class HardwareScanner {
         o.put("proc_cpuinfo_excerpt", cpuInfoRaw);
 
         String hardwareLine = "";
-        for (String line : cpuInfoRaw.split("
-")) {
+        for (String line : cpuInfoRaw.split("\n")) {
             if (line.toLowerCase(Locale.US).contains("hardware") || line.toLowerCase(Locale.US).contains("model name") || line.toLowerCase(Locale.US).contains("processor")) {
                 hardwareLine += line.trim() + " | ";
             }
@@ -291,8 +273,7 @@ public class HardwareScanner {
             txt.append("  - CPU Core #").append(i)
                .append(": Cur=").append(formatKhz(cur))
                .append(", Range=[").append(formatKhz(min)).append(" - ").append(formatKhz(max)).append("]")
-               .append(", Gov=").append(gov.isEmpty() ? "N/A" : gov).append("
-");
+               .append(", Gov=").append(gov.isEmpty() ? "N/A" : gov).append("\n");
         }
         o.put("cores", coreArray);
 
@@ -315,8 +296,7 @@ public class HardwareScanner {
                                 t.put("temp_c", tempC);
                                 thermals.put(t);
                                 txt.append("  - Thermal ").append(z.getName()).append(" (").append(type).append("): ")
-                                   .append(String.format(Locale.US, "%.1f °C", tempC)).append("
-");
+                                   .append(String.format(Locale.US, "%.1f °C", tempC)).append("\n");
                             }
                         }
                     }
@@ -324,15 +304,13 @@ public class HardwareScanner {
             }
         }
         o.put("thermal_zones", thermals);
-        txt.append("
-");
+        txt.append("\n");
         return o;
     }
 
     private static JSONObject collectMemoryAndStorage(Context context, StringBuilder txt) throws Exception {
         JSONObject o = new JSONObject();
-        txt.append("[3. MEMORI RAM & PENYIMPANAN FLASH / SDCARD]
-");
+        txt.append("[3. MEMORI RAM & PENYIMPANAN FLASH / SDCARD]\n");
 
         ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
         ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
@@ -390,22 +368,19 @@ public class HardwareScanner {
                         extVolumes.put(vol);
                         txt.append("  - Storage Volume #").append(i)
                            .append(removable ? " (MicroSD Eksternal)" : " (Emulated)")
-                           .append(": ").append(avlMb).append(" MB kosong dari ").append(totMb).append(" MB
-");
+                           .append(": ").append(avlMb).append(" MB kosong dari ").append(totMb).append(" MB\n");
                     }
                 }
             }
         }
         o.put("storage_volumes", extVolumes);
-        txt.append("
-");
+        txt.append("\n");
         return o;
     }
 
     private static JSONObject collectBatteryInfo(Context context, StringBuilder txt) throws Exception {
         JSONObject o = new JSONObject();
-        txt.append("[4. BATERAI & MANAJEMEN DAYA RADIO PoC]
-");
+        txt.append("[4. BATERAI & MANAJEMEN DAYA RADIO PoC]\n");
 
         IntentFilter ifilter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
         Intent bIntent = context.registerReceiver(null, ifilter);
@@ -455,15 +430,13 @@ public class HardwareScanner {
                 putAndLog(o, txt, "charge_counter_uah", chargeCounterUah, "Charge Counter (uAh)");
             }
         }
-        txt.append("
-");
+        txt.append("\n");
         return o;
     }
 
     private static JSONObject collectCellularAndRadio(Context context, StringBuilder txt) throws Exception {
         JSONObject o = new JSONObject();
-        txt.append("[5. MODEM SELULER, SIM CARD & TELEMETRI RADIO PoC]
-");
+        txt.append("[5. MODEM SELULER, SIM CARD & TELEMETRI RADIO PoC]\n");
 
         TelephonyManager tm = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
         if (tm != null) {
@@ -534,8 +507,7 @@ public class HardwareScanner {
                                 subArr.put(so);
                                 txt.append("  - SIM Slot #").append(si.getSimSlotIndex())
                                    .append(": ").append(si.getCarrierName())
-                                   .append(" (MCC:").append(si.getMcc()).append("/MNC:").append(si.getMnc()).append(")
-");
+                                   .append(" (MCC:").append(si.getMcc()).append("/MNC:").append(si.getMnc()).append(")\n");
                             }
                         }
                         o.put("active_subscriptions", subArr);
@@ -552,15 +524,13 @@ public class HardwareScanner {
                 }
             } catch (SecurityException ignored) {}
         }
-        txt.append("
-");
+        txt.append("\n");
         return o;
     }
 
     private static JSONObject collectConnectivity(Context context, StringBuilder txt) throws Exception {
         JSONObject o = new JSONObject();
-        txt.append("[6. KONEKTIVITAS WI-FI, IP INTERFACE, BLUETOOTH & NFC]
-");
+        txt.append("[6. KONEKTIVITAS WI-FI, IP INTERFACE, BLUETOOTH & NFC]\n");
 
         ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
         if (cm != null) {
@@ -616,8 +586,7 @@ public class HardwareScanner {
                     nObj.put("ipv4", ips);
                     netIfaces.put(nObj);
                     txt.append("  - Interface ").append(nif.getName())
-                       .append(" (MTU ").append(nif.getMTU()).append("): IPv4=").append(ips.toString()).append("
-");
+                       .append(" (MTU ").append(nif.getMTU()).append("): IPv4=").append(ips.toString()).append("\n");
                 }
             }
         } catch (Exception ignored) {}
@@ -643,15 +612,13 @@ public class HardwareScanner {
             putAndLog(o, txt, "nfc_enabled", nfc.isEnabled(), "Status NFC");
         }
 
-        txt.append("
-");
+        txt.append("\n");
         return o;
     }
 
     private static JSONObject collectAudioHardware(Context context, StringBuilder txt) throws Exception {
         JSONObject o = new JSONObject();
-        txt.append("[7. SUBSISTEM AUDIO, SPEAKER & PROFIL VOICE PoC]
-");
+        txt.append("[7. SUBSISTEM AUDIO, SPEAKER & PROFIL VOICE PoC]\n");
 
         AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
         if (am != null) {
@@ -687,8 +654,7 @@ public class HardwareScanner {
                 putAndLog(o, txt, "audio_endpoint_count", devs.length, "Jumlah Endpoint Audio Terpasang");
             }
         }
-        txt.append("
-");
+        txt.append("\n");
         return o;
     }
 
@@ -700,8 +666,7 @@ public class HardwareScanner {
 
     private static JSONObject collectInputAndPttButtons(LastKeyInfo lastKey, StringBuilder txt) throws Exception {
         JSONObject o = new JSONObject();
-        txt.append("[8. TOMBOL FISIK RADIO PoC (PTT, SOS, KNOB & INPUT GPIO)]
-");
+        txt.append("[8. TOMBOL FISIK RADIO PoC (PTT, SOS, KNOB & INPUT GPIO)]\n");
 
         if (lastKey != null && lastKey.keyCode != -1) {
             putAndLog(o, txt, "last_pressed_keycode", lastKey.keyCode, "KeyCode Tombol Terakhir");
@@ -743,20 +708,17 @@ public class HardwareScanner {
                     io.put("product_id", idev.getProductId());
                 }
                 inDevs.put(io);
-                txt.append("  - Input Bus #").append(id).append(": ").append(idev.getName()).append("
-");
+                txt.append("  - Input Bus #").append(id).append(": ").append(idev.getName()).append("\n");
             }
         }
         o.put("input_devices", inDevs);
-        txt.append("
-");
+        txt.append("\n");
         return o;
     }
 
     private static JSONObject collectDisplayInfo(Context context, StringBuilder txt) throws Exception {
         JSONObject o = new JSONObject();
-        txt.append("[9. LAYAR / DISPLAY PANEL]
-");
+        txt.append("[9. LAYAR / DISPLAY PANEL]\n");
 
         WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
         if (wm != null) {
@@ -768,15 +730,13 @@ public class HardwareScanner {
             putAndLog(o, txt, "density_dpi", dm.densityDpi + " dpi (x" + dm.density + ")", "Kerapatan Pixel (DPI)");
             putAndLog(o, txt, "refresh_rate_hz", String.format(Locale.US, "%.1f Hz", disp.getRefreshRate()), "Refresh Rate");
         }
-        txt.append("
-");
+        txt.append("\n");
         return o;
     }
 
     private static JSONObject collectGnssLocation(Context context, StringBuilder txt) throws Exception {
         JSONObject o = new JSONObject();
-        txt.append("[10. MODUL GNSS / GPS & LOKASI]
-");
+        txt.append("[10. MODUL GNSS / GPS & LOKASI]\n");
 
         LocationManager lm = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
         if (lm != null) {
@@ -785,15 +745,13 @@ public class HardwareScanner {
             putAndLog(o, txt, "gps_enabled", lm.isProviderEnabled(LocationManager.GPS_PROVIDER), "Status Modul GPS Hardware");
             putAndLog(o, txt, "network_location_enabled", lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER), "Status Network Location");
         }
-        txt.append("
-");
+        txt.append("\n");
         return o;
     }
 
     private static JSONObject collectSensorsAndCameras(Context context, StringBuilder txt) throws Exception {
         JSONObject o = new JSONObject();
-        txt.append("[11. KAMERA & DAFTAR SENSOR HARDWARE]
-");
+        txt.append("[11. KAMERA & DAFTAR SENSOR HARDWARE]\n");
 
         // Camera check (Camera2 API on Android 5.0+)
         if (Build.VERSION.SDK_INT >= 21) {
@@ -814,8 +772,7 @@ public class HardwareScanner {
                         co.put("flash_led", flash != null && flash);
                         camArr.put(co);
                         txt.append("  - Kamera #").append(cid).append(": ").append(facingStr)
-                           .append(", Flash/Senter LED=").append(flash != null && flash).append("
-");
+                           .append(", Flash/Senter LED=").append(flash != null && flash).append("\n");
                     }
                     o.put("cameras", camArr);
                 }
@@ -837,20 +794,17 @@ public class HardwareScanner {
                 sArr.put(so);
                 txt.append("  - Sensor: ").append(s.getName())
                    .append(" (Vendor: ").append(s.getVendor())
-                   .append(", Daya: ").append(s.getPower()).append(" mA)
-");
+                   .append(", Daya: ").append(s.getPower()).append(" mA)\n");
             }
             o.put("sensors", sArr);
         }
-        txt.append("
-");
+        txt.append("\n");
         return o;
     }
 
     private static JSONObject collectFeaturesAndMounts(Context context, StringBuilder txt) throws Exception {
         JSONObject o = new JSONObject();
-        txt.append("[12. KAPABILITAS HARDWARE ANDROID & PARTISI KERNEL]
-");
+        txt.append("[12. KAPABILITAS HARDWARE ANDROID & PARTISI KERNEL]\n");
 
         PackageManager pm = context.getPackageManager();
         FeatureInfo[] features = pm.getSystemAvailableFeatures();
@@ -867,10 +821,7 @@ public class HardwareScanner {
 
         String mounts = readTextFile("/proc/mounts", 35);
         o.put("proc_mounts_excerpt", mounts);
-        txt.append("  - Tabel Partisi (/proc/mounts): ").append(mounts.split("
-").length).append(" baris tercatat di JSON.
-
-");
+        txt.append("  - Tabel Partisi (/proc/mounts): ").append(mounts.split("\n").length).append(" baris tercatat di JSON.\n\n");
         return o;
     }
 
@@ -880,8 +831,7 @@ public class HardwareScanner {
         try {
             obj.put(key, val != null ? val : "N/A");
         } catch (Exception ignored) {}
-        txt.append(String.format(Locale.US, "%-28s : %s
-", label, val != null ? val.toString() : "N/A"));
+        txt.append(String.format(Locale.US, "%-28s : %s\n", label, val != null ? val.toString() : "N/A"));
     }
 
     private static int getNumCores() {
@@ -924,8 +874,7 @@ public class HardwareScanner {
             String line;
             int count = 0;
             while ((line = br.readLine()) != null && count < maxLines) {
-                sb.append(line).append("
-");
+                sb.append(line).append("\n");
                 count++;
             }
         } catch (Exception ignored) {

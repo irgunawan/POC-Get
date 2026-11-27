@@ -200,32 +200,20 @@ public class MainActivity extends Activity {
                             tvBadgeStatus.setText("PUSH OK");
                             tvBadgeStatus.setTextColor(Color.parseColor("#34D399"));
                             tvFileInfo.setText("Berhasil dikirim (HTTP " + pushRes.httpCode + ") -> " + pushRes.targetUrl);
-                            String logAppend = "
-
-[HASIL PUSH SERVER - BERHASIL]
-"
-                                    + "Target Endpoint : " + pushRes.targetUrl + "
-"
-                                    + "HTTP Status     : " + pushRes.httpCode + "
-"
-                                    + "Respons Server  : " + pushRes.serverReply + "
-";
+                            String logAppend = "\n\n[HASIL PUSH SERVER - BERHASIL]\n"
+                                    + "Target Endpoint : " + pushRes.targetUrl + "\n"
+                                    + "HTTP Status     : " + pushRes.httpCode + "\n"
+                                    + "Respons Server  : " + pushRes.serverReply + "\n";
                             tvHardwareOutput.setText(latestScanResult.textReport + logAppend);
                             Toast.makeText(MainActivity.this, "Data berhasil dikirim ke server!", Toast.LENGTH_LONG).show();
                         } else {
                             tvBadgeStatus.setText("PUSH ERR");
                             tvBadgeStatus.setTextColor(Color.parseColor("#F87171"));
                             tvFileInfo.setText("Gagal Push (HTTP " + pushRes.httpCode + "): " + pushRes.serverReply);
-                            String logAppend = "
-
-[HASIL PUSH SERVER - GAGAL]
-"
-                                    + "Target Endpoint : " + pushRes.targetUrl + "
-"
-                                    + "HTTP Status     : " + pushRes.httpCode + "
-"
-                                    + "Detail Error    : " + pushRes.serverReply + "
-";
+                            String logAppend = "\n\n[HASIL PUSH SERVER - GAGAL]\n"
+                                    + "Target Endpoint : " + pushRes.targetUrl + "\n"
+                                    + "HTTP Status     : " + pushRes.httpCode + "\n"
+                                    + "Detail Error    : " + pushRes.serverReply + "\n";
                             tvHardwareOutput.setText(latestScanResult.textReport + logAppend);
                             Toast.makeText(MainActivity.this, "Gagal mengirim ke server. Periksa alamat URL.", Toast.LENGTH_LONG).show();
                         }

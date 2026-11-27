@@ -35,8 +35,7 @@ public class ServerPusher {
         res.targetUrl = endpoint;
 
         String boundary = "----POCGetBoundary" + System.currentTimeMillis();
-        String LINE_FEED = "
-";
+        String LINE_FEED = "\n";
         HttpURLConnection conn = null;
 
         try {
@@ -87,8 +86,7 @@ public class ServerPusher {
                 BufferedReader br = new BufferedReader(new InputStreamReader(is, "UTF-8"));
                 String line;
                 while ((line = br.readLine()) != null) {
-                    replySb.append(line).append("
-");
+                    replySb.append(line).append("\n");
                 }
                 br.close();
             }
@@ -118,8 +116,7 @@ public class ServerPusher {
     }
 
     private static void writeFormField(DataOutputStream out, String boundary, String name, String value) throws Exception {
-        String LINE_FEED = "
-";
+        String LINE_FEED = "\n";
         out.writeBytes("--" + boundary + LINE_FEED);
         out.writeBytes("Content-Disposition: form-data; name="" + name + """ + LINE_FEED);
         out.writeBytes("Content-Type: text/plain; charset=UTF-8" + LINE_FEED);
@@ -129,8 +126,7 @@ public class ServerPusher {
     }
 
     private static void writeFilePart(DataOutputStream out, String boundary, String fieldName, File uploadFile, String mimeType) throws Exception {
-        String LINE_FEED = "
-";
+        String LINE_FEED = "\n";
         String fileName = uploadFile.getName();
         out.writeBytes("--" + boundary + LINE_FEED);
         out.writeBytes("Content-Disposition: form-data; name="" + fieldName + ""; filename="" + fileName + """ + LINE_FEED);
