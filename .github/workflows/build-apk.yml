@@ -21,7 +21,7 @@ jobs:
 
       - name: Grant Execute Permission for Gradle
         run: |
-          if [ -f "./gradlew" ]; then chmod +x ./gradlew; else gradle wrapper; chmod +x ./gradlew; fi
+          if [ -f "./gradlew" ]; then chmod +x ./gradlew; else gradle wrapper --gradle-version 7.5 --distribution-type bin; chmod +x ./gradlew; fi
 
       - name: Build Debug & Release APK
         run: ./gradlew assembleDebug assembleRelease
