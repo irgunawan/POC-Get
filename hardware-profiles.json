@@ -3,19 +3,22 @@
   "collected_at": "2026-11-27",
   "devices": [
     {
-      "model": "KSUN ZL10",
-      "brand": "KSUN TFSI",
-      "manufacturer": "KSUN",
-      "soc": "Qualcomm MSM8909",
+      "model": "ZX (KSUN ZL10)",
+      "brand": "ZX",
+      "manufacturer": "UNIPRO",
+      "device": "L809",
+      "board": "RX03",
+      "soc": "Qualcomm MSM8909 / msm8909",
       "android_release": "5.1.1",
       "sdk_int": 22,
       "abis": ["armeabi-v7a", "armeabi"],
-      "ram_total_mb": 512,
+      "ram_total_mb": 393,
       "resolution_px": "160 x 128",
-      "density_dpi": 120,
-      "width_dp": 213,
-      "height_dp": 171,
-      "source": "spesifikasi perangkat + laporan user (belum ada poc-log karena aplikasi crash)"
+      "density_dpi": 72,
+      "width_dp": 356,
+      "height_dp": 284,
+      "timezone": "Asia/Shanghai",
+      "source": "poc-log server: POC-Get_ZX_209842e95af31436_20261127_200150.json"
     },
     {
       "model": "HYT-P50 Pro",
@@ -55,8 +58,8 @@
     "target_sdk": 31,
     "compile_sdk": 31,
     "native_libs": false,
-    "smallest_width_dp": 213,
+    "smallest_width_dp": 170,
     "signing": "app/pocget.jks (kunci tetap untuk update OTA)",
-    "notes": "KSUN ZL10 adalah perangkat pembatas: Android 5.1/SDK 22, ABI 32-bit, layar ~213x171dp, RAM 512MB. Tanpa checkSelfPermission()/API23+ pada jalur legacy, dan tanpa layout-small, aplikasi crash. P50 Pro: SDK31, 320dp, armeabi-v7a. Build murni Java, minSdk<=21, targetSdk>=31, signing tetap."
+    "notes": "Data nyata dari poc-log: ZX/KSUN ZL10 = Android 5.1/SDK 22, armeabi-v7a, 160x128 @72dpi (~356x284dp), RAM 393MB, dan HTTPS Cloudflare gagal pada API 22 sehingga endpoint otomatis http://. P50 Pro = SDK31, 320dp, armeabi-v7a. PNC360S = ~170dp (dari referensi fleet). Build murni Java, minSdk<=21, targetSdk>=31, signing tetap, layout-small wajib."
   }
 }

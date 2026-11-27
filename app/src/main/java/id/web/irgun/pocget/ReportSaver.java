@@ -41,6 +41,24 @@ public final class ReportSaver {
         return saveLegacy(ctx, source, displayName);
     }
 
+    /** Menyimpan teks hasil push ke Download/POC-Get agar bisa dilaporkan. */
+    public static String saveText(Context ctx, String name, String content) {
+        try {
+            File dir = new File(ctx.getExternalFilesDir(null), "push");
+            if (!dir.exists()) {
+                dir.mkdirs();
+            }
+            File file = new File(dir, name);
+            FileOutputStream out = new FileOutputStream(file);
+            out.write(content.getBytes("UTF-8"));
+            out.flush();
+            out.close();
+            return saveToDownloads(ctx, file, name);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
     /** Menulis stack trace ke internal dan Download/POC-Get agar bisa dikirim pengguna. */
     public static String saveCrash(Context ctx, Throwable error) {
         try {

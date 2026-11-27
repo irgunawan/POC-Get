@@ -1,5 +1,7 @@
 package id.web.irgun.pocget;
 
+import android.os.Build;
+
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -8,6 +10,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLContext;
 
 /**
  * ServerPusher - Pengirim File Laporan Hardware ke Direktori Server
@@ -30,9 +35,28 @@ public class ServerPusher {
             File txtFile,
             HardwareScanner.ScanResult scanResult) {
 
-        PushResponse res = new PushResponse();
         String endpoint = normalizeServerUrl(rawServerUrl);
+        PushResponse last = null;
+        for (int attempt = 0; attempt < 2; attempt++) {
+            last = attemptPush(endpoint, jsonFile, txtFile, scanResult);
+            if (last.success) {
+                break;
+            }
+        }
+        last.targetUrl = endpoint;
+        return last;
+    }
+
+    private static PushResponse attemptPush(
+            String endpoint,
+            File jsonFile,
+            File txtFile,
+            HardwareScanner.ScanResult scanResult) {
+
+        PushResponse res = new PushResponse();
         res.targetUrl = endpoint;
+
+        ensureTls12ForOldAndroid();
 
         String boundary = "----POCGetBoundary" + System.currentTimeMillis();
         String LINE_FEED = "\n";
@@ -41,8 +65,8 @@ public class ServerPusher {
         try {
             URL url = new URL(endpoint);
             conn = (HttpURLConnection) url.openConnection();
-            conn.setConnectTimeout(15000);
-            conn.setReadTimeout(20000);
+            conn.setConnectTimeout(20000);
+            conn.setReadTimeout(30000);
             conn.setUseCaches(false);
             conn.setDoOutput(true);
             conn.setDoInput(true);
@@ -106,11 +130,30 @@ public class ServerPusher {
         return res;
     }
 
+    /** Android 5.x sering mematikan TLS 1.2 secara default; Cloudflare menolak TLS 1.0/1.1. */
+    private static void ensureTls12ForOldAndroid() {
+        if (Build.VERSION.SDK_INT < 21 || Build.VERSION.SDK_INT > 22) {
+            return;
+        }
+        try {
+            SSLContext context = SSLContext.getInstance("TLSv1.2");
+            context.init(null, null, null);
+            HttpsURLConnection.setDefaultSSLSocketFactory(context.getSocketFactory());
+        } catch (Exception ignored) {
+        }
+    }
+
     private static String normalizeServerUrl(String url) {
         if (url == null) return "";
         String clean = url.trim();
+        // Typo lama dari hint lama aplikasi.
+        clean = clean.replace("poc-dir/upload.php", "poc-logs/upload.php");
         if (!clean.startsWith("http://") && !clean.startsWith("https://")) {
-            clean = "http://" + clean;
+            clean = "https://" + clean;
+        }
+        // Android 5.x gagal negosiasi TLS dengan Cloudflare; pakai HTTP untuk API <=22.
+        if (Build.VERSION.SDK_INT <= 22 && clean.startsWith("https://")) {
+            clean = "http://" + clean.substring(8);
         }
         return clean;
     }

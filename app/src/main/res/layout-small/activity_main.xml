@@ -111,7 +111,7 @@
             android:id="@+id/tvHardwareOutput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="[POC-Get v1.0.6]\nSiap."
+            android:text="[POC-Get v1.0.7]\nSiap."
             android:textColor="#A7F3D0"
             android:textSize="7sp"
             android:typeface="monospace" />

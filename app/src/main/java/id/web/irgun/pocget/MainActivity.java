@@ -98,7 +98,10 @@ public class MainActivity extends Activity {
 
         // Load saved server URL
         final SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        String savedUrl = prefs.getString(KEY_SERVER_URL, "https://irgun.web.id/poc-logs/upload.php");
+        String defaultUrl = Build.VERSION.SDK_INT <= 22
+                ? "http://irgun.web.id/poc-logs/upload.php"
+                : "https://irgun.web.id/poc-logs/upload.php";
+        String savedUrl = prefs.getString(KEY_SERVER_URL, defaultUrl);
         etServerUrl.setText(savedUrl);
 
         requestRuntimePermissionsIfNeeded();
@@ -288,6 +291,16 @@ public class MainActivity extends Activity {
                                     + "Detail Error    : " + pushRes.serverReply + "\n";
                             tvHardwareOutput.setText(latestScanResult.textReport + logAppend);
                             Toast.makeText(MainActivity.this, "Gagal mengirim ke server. Periksa alamat URL.", Toast.LENGTH_LONG).show();
+                        }
+
+                        String detail = "Target  : " + pushRes.targetUrl + "\n"
+                                + "HTTP    : " + pushRes.httpCode + "\n"
+                                + "Hasil   : " + (pushRes.success ? "BERHASIL" : "GAGAL") + "\n"
+                                + "Respons : " + pushRes.serverReply + "\n";
+                        String detailPath = ReportSaver.saveText(getApplicationContext(),
+                                "POC-Get-push-" + System.currentTimeMillis() + ".txt", detail);
+                        if (detailPath != null && !pushRes.success) {
+                            tvFileInfo.setText(tvFileInfo.getText() + " | detail di Download");
                         }
                     }
                 });

@@ -151,7 +151,7 @@
             android:id="@+id/tvHardwareOutput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="[POC-Get v1.0.6 - irgun.web.id]\nSiap memindai perangkat Radio PoC (Android 5.0 Lollipop s/d Android 12).\n\nTekan tombol [SCAN + PUSH] di atas untuk memindai hardware dan langsung mengirimnya ke server."
+            android:text="[POC-Get v1.0.7 - irgun.web.id]\nSiap memindai perangkat Radio PoC (Android 5.0 Lollipop s/d Android 12).\n\nTekan tombol [SCAN + PUSH] di atas untuk memindai hardware dan langsung mengirimnya ke server."
             android:textColor="#A7F3D0"
             android:textSize="11sp"
             android:typeface="monospace"
