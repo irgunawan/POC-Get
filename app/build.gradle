@@ -10,8 +10,8 @@ android {
         applicationId "id.web.irgun.pocget"
         minSdk 21          // Android 5.0 (Lollipop)
         targetSdk 31       // Android 12 (S)
-        versionCode 104
-        versionName "1.0.4"
+        versionCode 105
+        versionName "1.0.5"
     }
 
     // Kunci tetap agar update OTA tidak konflik dengan versi terpasang.

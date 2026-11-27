@@ -162,6 +162,12 @@ public class MainActivity extends Activity {
                     needed.add(p);
                 }
             }
+            if (Build.VERSION.SDK_INT <= 28) {
+                if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                        != PackageManager.PERMISSION_GRANTED) {
+                    needed.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+                }
+            }
             if (Build.VERSION.SDK_INT >= 31) {
                 if (checkSelfPermission("android.permission.BLUETOOTH_CONNECT") != PackageManager.PERMISSION_GRANTED) {
                     needed.add("android.permission.BLUETOOTH_CONNECT");
@@ -197,6 +203,11 @@ public class MainActivity extends Activity {
                 writeBytesToFile(jsonF, res.jsonContent);
                 writeBytesToFile(txtF, res.textReport);
 
+                final String dlJson = ReportSaver.saveToDownloads(
+                        getApplicationContext(), jsonF, res.fileNameJson);
+                final String dlTxt = ReportSaver.saveToDownloads(
+                        getApplicationContext(), txtF, res.fileNameTxt);
+
                 mainHandler.post(new Runnable() {
                     @Override
                     public void run() {
@@ -205,8 +216,10 @@ public class MainActivity extends Activity {
                         savedTxtFile = txtF;
                         tvBadgeStatus.setText("SCANNED");
                         tvBadgeStatus.setTextColor(Color.parseColor("#34D399"));
-                        tvFileInfo.setText("Scan selesai: " + res.fileNameJson
-                                + " (" + (jsonF.length() / 1024) + " KB). Mengirim...");
+                        String lokasi = dlJson != null ? dlJson
+                                : (dlTxt != null ? dlTxt : "internal (izin storage ditolak)");
+                        tvFileInfo.setText("Scan: " + res.fileNameJson + " ("
+                                + (jsonF.length() / 1024) + " KB) | Download: " + lokasi + " | mengirim...");
                         tvHardwareOutput.setText(res.textReport);
                         startPushToServer(serverUrl);
                     }
