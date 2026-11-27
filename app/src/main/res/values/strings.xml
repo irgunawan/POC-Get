@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">POC-Get</string>
+    <string name="app_subtitle">Radio PoC Hardware Diagnostic &amp; Telemetry Pusher</string>
+    <string name="creator_credit">Dibuat oleh irgun.web.id</string>
+    <string name="btn_scan">SCAN HARDWARE</string>
+    <string name="btn_push">PUSH KE SERVER</string>
+    <string name="hint_server_url">https://irgun.web.id/poc-logs/upload.php</string>
+    <string name="label_server_url">ALAMAT DIREKTORI / ENDPOINT SERVER:</string>
+</resources>

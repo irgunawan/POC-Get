@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#0B1120"
+    android:padding="10dp">
+
+    <!-- Header Block: Compact for small PoC Radio screens (240x320 up to 1080p) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="#1E293B"
+        android:padding="10dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvAppName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="POC-Get"
+                android:textColor="#10B981"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:typeface="monospace" />
+
+            <TextView
+                android:id="@+id/tvCreator"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="by irgun.web.id • Android 5.0 - 12"
+                android:textColor="#94A3B8"
+                android:textSize="11sp"
+                android:typeface="monospace" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvBadgeStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="#064E3B"
+            android:paddingLeft="8dp"
+            android:paddingRight="8dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:text="READY"
+            android:textColor="#34D399"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:typeface="monospace" />
+    </LinearLayout>
+
+    <!-- Action Control Panel: SCAN, Server Address Input, PUSH -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="#111827"
+        android:padding="10dp"
+        android:layout_marginTop="6dp">
+
+        <!-- TOMBOL SCAN -->
+        <Button
+            android:id="@+id/btnScan"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:background="#059669"
+            android:text="SCAN PERANGKAT (BACA HARDWARE)"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:focusable="true" />
+
+        <!-- KOLOM ISI ALAMAT SERVER -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Alamat Server / Direktori Tujuan:"
+            android:textColor="#CBD5E1"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etServerUrl"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginTop="4dp"
+            android:background="#1E293B"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:hint="https://irgun.web.id/poc-dir/upload.php"
+            android:textColor="#F8FAFC"
+            android:textColorHint="#64748B"
+            android:textSize="12sp"
+            android:inputType="textUri"
+            android:singleLine="true"
+            android:typeface="monospace" />
+
+        <!-- TOMBOL PUSH -->
+        <Button
+            android:id="@+id/btnPush"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
+            android:background="#2563EB"
+            android:text="PUSH (KIRIM FILE KE SERVER)"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:enabled="false"
+            android:focusable="true" />
+
+        <!-- Status Bar Ringkas -->
+        <TextView
+            android:id="@+id/tvFileInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Status: Tekan tombol SCAN untuk membaca seluruh komponen hardware."
+            android:textColor="#F59E0B"
+            android:textSize="11sp"
+            android:typeface="monospace" />
+    </LinearLayout>
+
+    <!-- Terminal Output / Hardware Detail Log ScrollView -->
+    <ScrollView
+        android:id="@+id/scrollLog"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="6dp"
+        android:background="#020617"
+        android:padding="8dp"
+        android:focusable="true">
+
+        <TextView
+            android:id="@+id/tvHardwareOutput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="[POC-Get v1.0.0 - irgun.web.id]\nSiap memindai perangkat Radio PoC (Android 5.0 Lollipop s/d Android 12).\n\nTekan tombol [SCAN] di atas atau tombol PTT/Enter untuk memulai pembacaan detail semua hardware."
+            android:textColor="#A7F3D0"
+            android:textSize="11sp"
+            android:typeface="monospace"
+            android:textIsSelectable="true" />
+    </ScrollView>
+
+    <!-- Footer Credit -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:text="POC-Get Hardware Profiler • irgun.web.id"
+        android:textColor="#475569"
+        android:textSize="10sp"
+        android:typeface="monospace" />
+
+</LinearLayout>
