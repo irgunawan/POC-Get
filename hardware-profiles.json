@@ -1,0 +1,47 @@
+{
+  "source": "https://irgun.web.id/poc-logs/reports/ — laporan hardware yang dikirim POC-Get dari perangkat nyata",
+  "collected_at": "2026-11-27",
+  "devices": [
+    {
+      "model": "HYT-P50 Pro",
+      "brand": "G-Tab",
+      "manufacturer": "HYT-P50_Pro",
+      "board": "tb8766p1_bsp_1g",
+      "soc": "MT6761 / mt8766",
+      "android_release": "12",
+      "sdk_int": 31,
+      "abis": ["armeabi-v7a", "armeabi"],
+      "ram_total_mb": 1898,
+      "resolution_px": "240 x 320",
+      "density_dpi": 120,
+      "width_dp": 320,
+      "height_dp": 427,
+      "timezone": "Asia/Makassar"
+    },
+    {
+      "model": "2201117TY",
+      "brand": "Redmi",
+      "manufacturer": "Xiaomi",
+      "board": "spesn",
+      "soc": "bengal / qcom",
+      "android_release": "13",
+      "sdk_int": 33,
+      "abis": ["arm64-v8a", "armeabi-v7a", "armeabi"],
+      "ram_total_mb": 5653,
+      "resolution_px": "1080 x 2400",
+      "density_dpi": 440,
+      "width_dp": 393,
+      "height_dp": 873,
+      "timezone": "Asia/Makassar"
+    }
+  ],
+  "build_contract": {
+    "min_sdk": 21,
+    "target_sdk": 31,
+    "compile_sdk": 31,
+    "native_libs": false,
+    "smallest_width_dp": 320,
+    "signing": "app/pocget.jks (kunci tetap untuk update OTA)",
+    "notes": "P50 Pro adalah perangkat pembatas: Android 12/SDK 31, ABI 32-bit, layar 320dp. Build harus murni Java (tanpa native lib arm64), minSdk <= 21, targetSdk >= 31, dan tombol/teks tetap terbaca pada 320dp."
+  }
+}

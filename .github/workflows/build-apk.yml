@@ -19,6 +19,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Validate Hardware Profile (poc-log)
+        run: python3 tools/check-hardware-compat.py
+
       - name: Generate Gradle 7.5 wrapper
         run: |
           if [ -f "./gradlew" ]; then chmod +x ./gradlew; else

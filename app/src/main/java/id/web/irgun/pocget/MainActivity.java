@@ -49,9 +49,9 @@ public class MainActivity extends Activity {
     private static final String OTA_CHANNEL_ID = "pocget_ota";
     private static final int REQ_PERMISSIONS = 101;
 
-    private Button btnScan;
-    private Button btnPush;
+    private Button btnScanPush;
     private Button btnOta;
+    private Button btnInstall;
     private EditText etServerUrl;
     private TextView tvBadgeStatus;
     private TextView tvFileInfo;
@@ -70,9 +70,9 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        btnScan = findViewById(R.id.btnScan);
-        btnPush = findViewById(R.id.btnPush);
+        btnScanPush = findViewById(R.id.btnScanPush);
         btnOta = findViewById(R.id.btnOta);
+        btnInstall = findViewById(R.id.btnInstall);
         etServerUrl = findViewById(R.id.etServerUrl);
         tvBadgeStatus = findViewById(R.id.tvBadgeStatus);
         tvFileInfo = findViewById(R.id.tvFileInfo);
@@ -85,14 +85,7 @@ public class MainActivity extends Activity {
 
         requestRuntimePermissionsIfNeeded();
 
-        btnScan.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startHardwareScan();
-            }
-        });
-
-        btnPush.setOnClickListener(new View.OnClickListener() {
+        btnScanPush.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 String serverUrl = etServerUrl.getText().toString().trim();
@@ -102,7 +95,7 @@ public class MainActivity extends Activity {
                     return;
                 }
                 prefs.edit().putString(KEY_SERVER_URL, serverUrl).apply();
-                startPushToServer(serverUrl);
+                startScanAndPush(serverUrl);
             }
         });
 
@@ -112,6 +105,18 @@ public class MainActivity extends Activity {
                 startOtaUpdate();
             }
         });
+
+        btnInstall.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                installDownloadedApk(true);
+            }
+        });
+
+        if (OtaUpdater.downloadedFile(this).exists()) {
+            btnInstall.setVisibility(View.VISIBLE);
+            tvFileInfo.setText("Ada APK update yang belum dipasang. Tekan PASANG UNDUHAN TERAKHIR.");
+        }
 
         registerOtaReceiver();
     }
@@ -173,12 +178,11 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void startHardwareScan() {
-        btnScan.setEnabled(false);
-        btnPush.setEnabled(false);
-        tvBadgeStatus.setText("SCANNING");
+    private void startScanAndPush(final String serverUrl) {
+        btnScanPush.setEnabled(false);
+        tvBadgeStatus.setText("SCAN");
         tvBadgeStatus.setTextColor(Color.parseColor("#FBBF24"));
-        tvFileInfo.setText("Memindai seluruh modul hardware Radio PoC...");
+        tvFileInfo.setText("Memindai hardware lalu mengirim ke server...");
 
         new Thread(new Runnable() {
             @Override
@@ -199,14 +203,12 @@ public class MainActivity extends Activity {
                         latestScanResult = res;
                         savedJsonFile = jsonF;
                         savedTxtFile = txtF;
-
-                        btnScan.setEnabled(true);
-                        btnPush.setEnabled(true);
                         tvBadgeStatus.setText("SCANNED");
                         tvBadgeStatus.setTextColor(Color.parseColor("#34D399"));
-                        tvFileInfo.setText("File Siap: " + res.fileNameJson + " (" + (jsonF.length() / 1024) + " KB)");
+                        tvFileInfo.setText("Scan selesai: " + res.fileNameJson
+                                + " (" + (jsonF.length() / 1024) + " KB). Mengirim...");
                         tvHardwareOutput.setText(res.textReport);
-                        Toast.makeText(MainActivity.this, "Scan Hardware Selesai! Siap di-Push ke Server.", Toast.LENGTH_SHORT).show();
+                        startPushToServer(serverUrl);
                     }
                 });
             }
@@ -215,12 +217,11 @@ public class MainActivity extends Activity {
 
     private void startPushToServer(final String serverUrl) {
         if (latestScanResult == null || savedJsonFile == null) {
-            Toast.makeText(this, "Silakan klik SCAN terlebih dahulu!", Toast.LENGTH_SHORT).show();
+            btnScanPush.setEnabled(true);
+            Toast.makeText(this, "Scan belum berhasil. Tekan SCAN + PUSH.", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        btnScan.setEnabled(false);
-        btnPush.setEnabled(false);
         tvBadgeStatus.setText("PUSHING");
         tvBadgeStatus.setTextColor(Color.parseColor("#60A5FA"));
         tvFileInfo.setText("Mengirim " + savedJsonFile.getName() + " ke " + serverUrl + " ...");
@@ -234,8 +235,7 @@ public class MainActivity extends Activity {
                 mainHandler.post(new Runnable() {
                     @Override
                     public void run() {
-                        btnScan.setEnabled(true);
-                        btnPush.setEnabled(true);
+                        btnScanPush.setEnabled(true);
 
                         if (pushRes.success) {
                             tvBadgeStatus.setText("PUSH OK");
@@ -351,22 +351,53 @@ public class MainActivity extends Activity {
                     return;
                 }
 
-                Uri uri = ApkProvider.contentUri(OtaUpdater.FILE_NAME);
-                Intent install = new Intent(Intent.ACTION_VIEW);
-                install.setDataAndType(uri, "application/vnd.android.package-archive");
-                install.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                for (ResolveInfo ri : getPackageManager().queryIntentActivities(install, 0)) {
-                    grantUriPermission(ri.activityInfo.packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                }
-
-                if (Build.VERSION.SDK_INT >= 26) {
-                    showInstallNotification(context, install);
-                } else {
-                    context.startActivity(install);
-                }
+                MainActivity.this.mainHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        btnInstall.setVisibility(View.VISIBLE);
+                        tvBadgeStatus.setText("SIAP PASANG");
+                        tvBadgeStatus.setTextColor(Color.parseColor("#F472B6"));
+                        tvFileInfo.setText("Update terunduh. Tekan PASANG UNDUHAN TERAKHIR.");
+                    }
+                });
+                installDownloadedApk(false);
             }
         };
         registerReceiver(otaReceiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+    }
+
+    private void installDownloadedApk(boolean fromButton) {
+        File apk = OtaUpdater.downloadedFile(this);
+        if (!apk.exists()) {
+            Toast.makeText(this, "APK update tidak ditemukan.", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + getPackageName()));
+            settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(settings);
+            Toast.makeText(this, "Izinkan POC-Get memasang APK, lalu tekan PASANG UNDUHAN TERAKHIR.", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        Uri uri = ApkProvider.contentUri(OtaUpdater.FILE_NAME);
+        Intent install = new Intent(Intent.ACTION_VIEW);
+        install.setDataAndType(uri, "application/vnd.android.package-archive");
+        install.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        for (ResolveInfo ri : getPackageManager().queryIntentActivities(install, 0)) {
+            grantUriPermission(ri.activityInfo.packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        }
+
+        if (fromButton || Build.VERSION.SDK_INT < 26) {
+            try {
+                startActivity(install);
+                return;
+            } catch (Throwable ignored) {
+            }
+        }
+        showInstallNotification(this, install);
     }
 
     private void showInstallNotification(Context context, Intent installIntent) {

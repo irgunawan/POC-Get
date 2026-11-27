@@ -57,88 +57,82 @@
             android:typeface="monospace" />
     </LinearLayout>
 
-    <!-- Action Control Panel: SCAN, Server Address Input, PUSH -->
+    <!-- Satu tombol utama di posisi paling atas: SCAN + PUSH sekaligus -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:background="#111827"
-        android:padding="10dp"
-        android:layout_marginTop="6dp">
+        android:padding="8dp"
+        android:layout_marginTop="4dp">
 
-        <!-- TOMBOL SCAN -->
         <Button
-            android:id="@+id/btnScan"
+            android:id="@+id/btnScanPush"
             android:layout_width="match_parent"
-            android:layout_height="44dp"
+            android:layout_height="32dp"
             android:background="#059669"
-            android:text="SCAN PERANGKAT (BACA HARDWARE)"
+            android:text="SCAN + PUSH"
             android:textColor="#FFFFFF"
-            android:textSize="13sp"
+            android:textSize="11sp"
             android:textStyle="bold"
             android:focusable="true" />
 
-        <!-- KOLOM ISI ALAMAT SERVER -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Alamat Server / Direktori Tujuan:"
+            android:layout_marginTop="6dp"
+            android:text="Alamat Server:"
             android:textColor="#CBD5E1"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:textSize="10sp"
+            android:typeface="monospace" />
 
         <EditText
             android:id="@+id/etServerUrl"
             android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:layout_marginTop="4dp"
+            android:layout_height="34dp"
+            android:layout_marginTop="2dp"
             android:background="#1E293B"
-            android:paddingLeft="10dp"
-            android:paddingRight="10dp"
+            android:paddingLeft="8dp"
+            android:paddingRight="8dp"
             android:hint="https://irgun.web.id/poc-logs/upload.php"
             android:textColor="#F8FAFC"
             android:textColorHint="#64748B"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:inputType="textUri"
             android:singleLine="true"
             android:typeface="monospace" />
 
-        <!-- TOMBOL PUSH -->
-        <Button
-            android:id="@+id/btnPush"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginTop="8dp"
-            android:background="#2563EB"
-            android:text="PUSH (KIRIM FILE KE SERVER)"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:enabled="false"
-            android:focusable="true" />
-
         <Button
             android:id="@+id/btnOta"
             android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginTop="8dp"
+            android:layout_height="30dp"
+            android:layout_marginTop="6dp"
             android:background="#7C3AED"
-            android:text="UPDATE OTA (CEK VERSI TERBARU)"
+            android:text="UPDATE OTA"
             android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            android:textStyle="bold"
+            android:textSize="10sp"
             android:focusable="true" />
 
-        <!-- Status Bar Ringkas -->
+        <Button
+            android:id="@+id/btnInstall"
+            android:layout_width="match_parent"
+            android:layout_height="30dp"
+            android:layout_marginTop="6dp"
+            android:background="#DB2777"
+            android:text="PASANG UNDUHAN"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            android:visibility="gone"
+            android:focusable="true" />
+
         <TextView
             android:id="@+id/tvFileInfo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Status: Tekan tombol SCAN untuk membaca seluruh komponen hardware."
+            android:layout_marginTop="4dp"
+            android:text="Status: tekan SCAN + PUSH."
             android:textColor="#F59E0B"
-            android:textSize="11sp"
+            android:textSize="10sp"
             android:typeface="monospace" />
     </LinearLayout>
 
@@ -157,7 +151,7 @@
             android:id="@+id/tvHardwareOutput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="[POC-Get v1.0.0 - irgun.web.id]\nSiap memindai perangkat Radio PoC (Android 5.0 Lollipop s/d Android 12).\n\nTekan tombol [SCAN] di atas atau tombol PTT/Enter untuk memulai pembacaan detail semua hardware."
+            android:text="[POC-Get v1.0.4 - irgun.web.id]\nSiap memindai perangkat Radio PoC (Android 5.0 Lollipop s/d Android 12).\n\nTekan tombol [SCAN + PUSH] di atas untuk memindai hardware dan langsung mengirimnya ke server."
             android:textColor="#A7F3D0"
             android:textSize="11sp"
             android:typeface="monospace"
