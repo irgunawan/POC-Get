@@ -23,6 +23,7 @@ jobs:
         run: |
           if [ -f "./gradlew" ]; then chmod +x ./gradlew; else
             TMP=$(mktemp -d)
+            touch "$TMP/settings.gradle"
             gradle -p "$TMP" wrapper --gradle-version 7.5 --distribution-type bin
             cp -r "$TMP/gradle" .
             cp "$TMP/gradlew" "$TMP/gradlew.bat" .
