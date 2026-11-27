@@ -10,19 +10,30 @@ android {
         applicationId "id.web.irgun.pocget"
         minSdk 21          // Android 5.0 (Lollipop)
         targetSdk 31       // Android 12 (S)
-        versionCode 101
-        versionName "1.0.1"
+        versionCode 102
+        versionName "1.0.2"
+    }
+
+    // Kunci tetap agar update OTA tidak konflik dengan versi terpasang.
+    signingConfigs {
+        release {
+            storeFile file('pocget.jks')
+            storePassword 'pocget123'
+            keyAlias 'pocget'
+            keyPassword 'pocget123'
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled true
             shrinkResources true
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
             minifyEnabled false
+            signingConfig signingConfigs.release
         }
     }
 
